@@ -1,54 +1,189 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <title>Tools</title>
-        <link type="text/css" rel="stylesheet" href="styles.css"/>
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-        <meta charset="utf-8" name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-    </head>
+<html lang="en">
+  <head>
+    <title>Object visibility</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link type="text/css" rel="stylesheet" href="styles.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+      /* Scoped to .ov so nothing here leaks into styles.css */
+      .ov { max-width: 1100px; margin: 2rem auto; padding: 0 1rem; }
+      .ov form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+      .ov label { display: flex; flex-direction: column; font-weight: bold; gap: .3rem; }
+      .ov .wide { grid-column: 1 / -1; }
+      .ov input, .ov select, .ov textarea { font: inherit; padding: .4rem; }
+      .ov textarea { font-family: monospace; min-height: 7rem; }
+      .ov small { font-weight: normal; opacity: .75; }
+      .ov button { font: inherit; padding: .6rem 1.4rem; cursor: pointer; }
+      .ov #ov-status { margin: 1rem 0; min-height: 1.5em; }
+      .ov #ov-status.error { color: #c0392b; font-weight: bold; }
+      .ov #ov-plot { width: 100%; height: auto; display: none; margin-top: 1rem; }
+      .ov table { border-collapse: collapse; margin-top: 1rem; width: 100%; }
+      .ov th, .ov td { border: 1px solid #8884; padding: .3rem .6rem; text-align: left; }
+      .ov details { grid-column: 1 / -1; }
+    </style>
+  </head>
 
-    <body>
-        <main>
-          <!-- side bar -->
-          <script src="sidebar.js"></script>
-          
-          <!-- Page content -->
-          <div class="main">
+  <body>
+    <main>
+      <script src="sidebar.js"></script>
 
-            <div class="back-image">
-              <div class="back-text">
-                <h1 style="font-size:50px; color: #fff8e7aa;">Object visibility</h1>
-              </div>
-            </div>
-            
-            
-            <h2>Calculate target altitudes for any night and observing location</h2>
-            <p>
-              Use this tool to calculate the altitudes of celestial objects for any night and observing location. 
-              Simply enter the date, time, and location details to see when your favorite objects will be visible in the night sky.
-            </p>
-            <p>Visit <a href="https://github.com/ki-j/star_visibility">my github page</a> for more information by clicking the button below.</p>
+      <div class="main">
+        <div class="back-image">
+          <div class="back-text">
+            <h1 style="font-size:50px; color:#fff8e7aa;" id="top">Object visibility</h1>
+          </div>
+        </div>
 
-            <h3>Usage</h3>
-            <ul style="margin-left: 5%;">
-              <li>Visit <a href="https://github.com/ki-j/star_visibility">my github page</a> and a copy of the repository by cloning it. </li>
-              <li>Open the 'input.py' file and enter the location, observing date, target list, and optionally the telescope name.</li>
-              <li>Run the 'object_visibility.py' script to generate the altitude plot (this will also be saved as a pdf into the main directory).</li>
-            </ul>
+        <div class="ov">
+          <p>
+            Altitude of your targets through the night, with sunset, twilight, sunrise, the Moon,
+            and telescope limits. Numbers along each curve are the Moon separation in degrees.
+            Everything runs in your browser; the first run downloads the Python libraries and can take a while.
+          </p>
 
-            <h2>
-              <div class="navButtons" style="float: left;">
-                <a href="https://github.com/ki-j/star_visibility"><span>Object visibility calculator</span></a>
-              </div>
-            </h2>
+          <form id="ov-form">
+            <label>Site
+              <select id="ov-site">
+                <option value="orm" selected>Roque de los Muchachos (La Palma)</option>
+                <option value="ubo">UBO (Birmingham)</option>
+                <option value="custom">Custom…</option>
+              </select>
+            </label>
+            <label>Latitude (deg) <input id="ov-lat" type="number" step="any" required></label>
+            <label>Longitude (deg, east +) <input id="ov-lon" type="number" step="any" required></label>
+            <label>Elevation (m) <input id="ov-elev" type="number" step="any" required></label>
 
-            <img src="object_visibility_2026-01-16_Vega_V1315_Aquilae_LAMOST_J035913.61+405035.0.png" alt="Example output plot showing object altitudes over the night." style="width:80%; max-width:800px; display:block; margin-left:auto; margin-right:auto;">
+            <label>Night starting on <small>(blank = tonight)</small>
+              <input id="ov-date" type="date">
+            </label>
+            <label>Telescope limits <small>Select telescope</small>
+              <select id="ov-tel">
+                <option value="none">None</option>
+                <option value="TNG" selected>TNG (3.58 m)</option>
+                <option value="INT">INT (2.5 m)</option>
+              </select>
+            </label>
 
-        </main>
+            <label class="wide">Targets <small>one per line: name, RA, Dec — RA as 18h36m56.3s / 18:36:56.3 or decimal degrees; Dec in degrees</small>
+              <textarea id="ov-targets" spellcheck="false" style="background-color: #fff8e7aa;">Vega, 18h36m56.33635s, +38d47m01.2802s
+V1315 Aquilae, 19h13m54.5308677240s, +12d18m03.239745228s
+LAMOST J035913.61+405035.0, 03h59m13.626515992s, +40d50m35.095271748s
+              </textarea>
+            </label>
 
-        <footer>
-          <script src="footbar.js"></script>
-        </footer>
-    </body>
+            <details>
+              <summary style="background-color: rgb(177, 219, 255); width: max-content; padding: 10px 10px; margin-bottom: 10px; border-radius: 5px;">Site weather (optional, refines refraction)</summary>
+              <label>Pressure (hPa) <small>blank = estimated from elevation</small>
+                <input id="ov-pressure" type="number" step="any"></label>
+              <label>Temperature (°C) <small>blank = 10 °C</small>
+                <input id="ov-temp" type="number" step="any"></label>
+            </details>
+
+            <div class="wide"><button id="ov-go" type="submit" style=" background-color: #c6a5db;">Plot visibility</button></div>
+          </form>
+
+          <div id="ov-status" role="status" aria-live="polite"></div>
+          <img id="ov-plot" alt="Object visibility plot">
+          <p><a id="ov-download" style="display:none;">Download PNG</a></p>
+          <div id="ov-events"></div>
+          <div id="ov-targets-out"></div>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <script src="footbar.js"></script>
+    </footer>
+
+    <script>
+      // Longitudes are east-positive (west negative). Check the ORM values against
+      // EarthLocation.of_site('Roque de los Muchachos') if you need them to the metre.
+      const SITES = {
+        orm: { lat: 28.7583, lon: -17.8800, elev: 2327 },
+        ubo: { lat: 52.38744, lon: -1.94419, elev: 187.7 },
+      };
+      const $ = (id) => document.getElementById(id);
+      const statusEl = $("ov-status");
+      const setStatus = (text, isError = false) => {
+        statusEl.textContent = text;
+        statusEl.className = isError ? "error" : "";
+      };
+
+      function applySite() {
+        const s = SITES[$("ov-site").value];
+        for (const k of ["lat", "lon", "elev"]) {
+          $("ov-" + k).readOnly = !!s;
+          if (s) $("ov-" + k).value = s[k];
+        }
+      }
+      $("ov-site").addEventListener("change", applySite);
+      applySite();
+
+      // Start loading Python immediately so it's (nearly) ready by the time the form is filled in.
+      const worker = new Worker("object_visibility/ov_worker.js", { type: "module" });
+      let nextId = 0, pending = null;
+      worker.onmessage = (e) => {
+        const m = e.data;
+        if (m.type === "status") { setStatus(pending && m.text === "Ready." ? "Calculating…" : m.text); return; }
+        if (m.type === "fatal") {
+          console.error(m.text);   // full per-source details in the browser console
+          setStatus("Could not start the calculator. " + m.text.split("\n")[0] +
+                    " Check your connection, or see the console (F12) for details.", true);
+          $("ov-go").disabled = true;
+          return;
+        }
+        if (!pending || m.id !== pending) return;     // ignore results from superseded requests
+        pending = null;
+        $("ov-go").disabled = false;
+        m.ok ? render(m.result) : setStatus("Error: " + m.error, true);
+      };
+      worker.onerror = (e) => setStatus("Could not start the calculator: " + e.message, true);
+
+      $("ov-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        pending = ++nextId;
+        $("ov-go").disabled = true;
+        setStatus("Calculating…");
+        worker.postMessage({ id: pending, params: {
+          lat: $("ov-lat").value, lon: $("ov-lon").value, elev: $("ov-elev").value,
+          date: $("ov-date").value, telescope: $("ov-tel").value,
+          targets: $("ov-targets").value,
+          pressure: $("ov-pressure").value, temperature: $("ov-temp").value,
+        }});
+      });
+
+      // Tables are built with textContent, so target names can't inject HTML.
+      function table(headers, rows) {
+        const t = document.createElement("table");
+        const hr = t.createTHead().insertRow();
+        headers.forEach((h) => { const th = document.createElement("th"); th.textContent = h; hr.appendChild(th); });
+        const body = t.createTBody();
+        rows.forEach((r) => { const tr = body.insertRow(); r.forEach((c) => { tr.insertCell().textContent = c ?? "--"; }); });
+        return t;
+      }
+
+      function render(r) {
+        const src = "data:image/png;base64," + r.png;
+        $("ov-plot").src = src;
+        $("ov-plot").style.display = "block";
+        const dl = $("ov-download");
+        dl.href = src;
+        dl.download = `object_visibility_${r.evening}.png`;
+        dl.style.display = "inline";
+
+        $("ov-events").replaceChildren(
+          Object.assign(document.createElement("h3"), { textContent: `Night of ${r.evening}` }),
+          table(["Event", "Time"], Object.entries(r.events)));
+        $("ov-targets-out").replaceChildren(
+          Object.assign(document.createElement("h3"), { textContent: "Targets" }),
+          table(["Target", "Transit", "Transit alt (°)", "Hours observable*", "Min Moon sep (°)"],
+                r.targets.map((t) => [t.name, t.transit, t.transit_alt, t.hours_observable, t.min_moon_sep])),
+          Object.assign(document.createElement("p"), { innerHTML:
+            "<small>*Between astronomical twilights and within telescope limits.</small>" }));
+        setStatus("Done.");
+      }
+    </script>
+  </body>
 </html>
